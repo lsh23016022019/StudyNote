@@ -1,0 +1,29 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Build artifacts
+build/
+dist/
+*.spec
+
+# IDE
+.vscode/
+.idea/
+
+# Database (user data)
+notes.db
+
+# Screenshots (user data)
+screenshots/
+
+# User config
+user_config.json
+
+# OS files
+Thumbs.db
+Desktop.ini
