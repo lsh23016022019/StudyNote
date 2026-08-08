@@ -17,9 +17,17 @@ APP_COPYRIGHT = "© 2026-8 StudyNote"
 APP_DESCRIPTION = "一款轻量级学习笔记桌面软件，支持全屏/区域截图、笔记管理、HTML 导出。"
 
 # ============================================================
-# 路径常量（基于项目根目录）
+# 路径常量（基于项目根目录 / exe 所在目录）
 # ============================================================
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+def _get_base_dir() -> str:
+    """获取应用根目录（兼容 PyInstaller 打包）"""
+    if getattr(sys, "frozen", False):
+        # 打包成 exe 后，__file__ 指向临时目录，需要用 sys.executable
+        return os.path.dirname(sys.executable)
+    else:
+        return os.path.dirname(os.path.abspath(__file__))
+
+BASE_DIR = _get_base_dir()
 
 # 用户配置文件
 USER_CONFIG_PATH = os.path.join(BASE_DIR, "user_config.json")
@@ -27,8 +35,11 @@ USER_CONFIG_PATH = os.path.join(BASE_DIR, "user_config.json")
 # 数据库路径
 DATABASE_PATH = os.path.join(BASE_DIR, "notes.db")
 
-# 资源目录
-ASSETS_DIR = os.path.join(BASE_DIR, "assets")
+# 资源目录（打包后资源在 sys._MEIPASS，数据文件在 exe 旁）
+if getattr(sys, "frozen", False):
+    ASSETS_DIR = os.path.join(sys._MEIPASS, "assets")
+else:
+    ASSETS_DIR = os.path.join(BASE_DIR, "assets")
 
 # ============================================================
 # 默认值（可被 user_config.json 覆盖）
