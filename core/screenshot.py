@@ -6,6 +6,7 @@ StudyNote 截图引擎
 """
 
 import os
+import re
 import mss
 from datetime import datetime
 from PIL import Image
@@ -64,6 +65,41 @@ def capture_region() -> str | None:
     loop.exec_()
 
     return result[0] if result else None
+
+
+def rename_screenshot_with_title(filepath: str, title: str) -> str:
+    """
+    按「标题 + 时间」重命名截图，返回新路径；标题为空或重命名失败时返回原路径。
+
+    时间戳优先从原文件名（YYYYMMDD_HHMMSS_序号.png）中提取，保留捕获时间；
+    解析失败时使用当前时间。目标文件名已存在时追加序号，避免覆盖。
+    """
+    safe_title = re.sub(r'[\\/:*?"<>|\r\n\t]', "_", title).strip()
+    if not safe_title or not filepath or not os.path.exists(filepath):
+        return filepath
+
+    match = re.search(r"(\d{8}_\d{6})", os.path.basename(filepath))
+    timestamp = (
+        match.group(1)
+        if match
+        else datetime.now().strftime("%Y%m%d_%H%M%S")
+    )
+
+    directory = os.path.dirname(filepath)
+    base = f"{safe_title}_{timestamp}"
+    new_path = os.path.join(directory, f"{base}.png")
+
+    seq = 2
+    while os.path.exists(new_path):
+        new_path = os.path.join(directory, f"{base}_{seq}.png")
+        seq += 1
+
+    try:
+        os.rename(filepath, new_path)
+        return new_path
+    except OSError as e:
+        print(f"[截图] 重命名失败: {e}")
+        return filepath
 
 
 class ScreenshotEngine:

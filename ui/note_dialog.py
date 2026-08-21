@@ -16,6 +16,8 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtGui import QPixmap
 
+from core.screenshot import rename_screenshot_with_title
+
 
 class NoteDialog(QDialog):
     """备注输入弹窗（新建 / 编辑）"""
@@ -245,6 +247,9 @@ class NoteDialog(QDialog):
         title = self._title_edit.text().strip()
         content = self._content_edit.toPlainText().strip()
         screenshot = self._screenshot_path if keep_screenshot else None
+        # 标题非空 → 截图按「标题 + 时间」重命名；标题为空 → 保持原命名
+        if title and screenshot:
+            screenshot = rename_screenshot_with_title(screenshot, title)
         stype = self._shot_type if keep_screenshot else "none"
         category_id = self._get_selected_category_id()
 
